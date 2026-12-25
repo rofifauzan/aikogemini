@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOVE × AiKo | Our Universe</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --cosmic-purple: #a855f7;
+            --cosmic-pink: #ec4899;
+            --cosmic-cyan: #22d3ee;
+            --bg-deep: #03030a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-deep);
+            color: #f8fafc;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* 3D Cosmic Background */
+        #cosmic-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        #universe {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .cosmic-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 40%, rgba(15, 10, 40, 0.15) 0%, rgba(3, 3, 12, 0.72) 70%, rgba(2, 2, 8, 0.94) 100%);
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(18, 16, 36, 0.48);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-hover {
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .glass-hover:hover {
+            transform: translateY(-8px) scale(1.015);
+            border-color: rgba(236, 72, 153, 0.35);
+            box-shadow: 0 25px 60px rgba(168, 85, 247, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background: linear-gradient(135deg, #f472b6 0%, #c084fc 45%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-cosmic {
+            background: linear-gradient(135deg, #9333ea 0%, #ec4899 55%, #06b6d4 100%);
+            background-size: 200% 200%;
+            transition: all 0.35s ease;
+            box-shadow: 0 10px 30px -5px rgba(236, 72, 153, 0.45);
+        }
+
+        .btn-cosmic:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px -4px rgba(34, 211, 238, 0.45);
+        }
+
+        /* Cosmic Orb Animation */
+        .cosmic-orb-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 640px) {
+            .cosmic-orb-wrapper {
+                width: 240px;
+                height: 240px;
+            }
+        }
+
+        .orb-glow {
+            position: absolute;
+            width: 115%;
+            height: 115%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.32) 0%, rgba(168, 85, 247, 0.18) 40%, rgba(34, 211, 238, 0) 70%);
+            filter: blur(28px);
+            animation: pulseGlow 5s ease-in-out infinite alternate;
+        }
+
+        .orb-core {
+            position: relative;
+            width: 58%;
+            height: 58%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fbcfe8 0%, #c084fc 30%, #4c1d95 70%, #0f172a 100%);
+            box-shadow: 0 0 60px rgba(236, 72, 153, 0.55), inset -15px -15px 35px rgba(6, 182, 212, 0.4), inset 10px 10px 25px rgba(255, 255, 255, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: floatOrb 6s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        .orb-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            pointer-events: none;
+        }
+
+        .ring-one {
+            width: 96%;
+            height: 36%;
+            border-color: rgba(244, 114, 182, 0.55);
+            transform: rotate(-18deg);
+            box-shadow: 0 0 18px rgba(244, 114, 182, 0.28);
+            animation: spinRingOne 16s linear infinite;
+            z-index: 3;
+        }
+
+        .ring-two {
+            width: 112%;
+            height: 44%;
+            border-color: rgba(34, 211, 238, 0.4);
+            transform: rotate(24deg);
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.2);
+            animation: spinRingTwo 22s linear infinite reverse;
+            z-index: 1;
+        }
+
+        .orb-heart {
+            font-size: 2.6rem;
+            color: rgba(255, 255, 255, 0.92);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.9);
+            animation: heartbeat 2.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1.1); opacity: 1; }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-14px); }
+        }
+
+        @keyframes spinRingOne {
+            0% { transform: rotate(-18deg) rotateX(68deg) rotateZ(0deg); }
+            100% { transform: rotate(-18deg) rotateX(68deg) rotateZ(360deg); }
+        }
+
+        @keyframes spinRingTwo {
+            0% { transform: rotate(24deg) rotateX(72deg) rotateZ(0deg); }
+            100% { transform: rotate(24deg) rotateX(72deg) rotateZ(360deg); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.14); }
+        }
+
+        /* Scroll Indicator */
+        .scroll-line {
+            width: 1px;
+            height: 44px;
+            background: linear-gradient(to bottom, rgba(244, 114, 182, 0.9), transparent);
+            margin: 10px auto 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scroll-line::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #fff;
+            animation: scrollDrop 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+        }
+
+        @keyframes scrollDrop {
+            0% { top: -50%; }
+            100% { top: 120%; }
+        }
+
+        /* Reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(32px);
+            transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Music Equalizer Bars */
+        .eq-bar {
+            width: 3px;
+            height: 10px;
+            background: currentColor;
+            border-radius: 99px;
+            transition: height 0.2s ease;
+        }
+
+        .music-playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s infinite alternate ease-in-out; }
+        .music-playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s infinite alternate ease-in-out 0.15s; }
+        .music-playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s infinite alternate ease-in-out 0.3s; }
+
+        @keyframes eqBounce {
+            0% { height: 4px; }
+            100% { height: 14px; }
+        }
+
+        /* Chat Custom Scrollbar */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(236, 72, 153, 0.45);
+        }
+
+        /* Typing Dots */
+        .typing-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f472b6, #38bdf8);
+            animation: typingBounce 1.2s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* Mic Listening Pulse */
+        .mic-listening {
+            color: #f43f5e !important;
+            background: rgba(244, 63, 94, 0.18) !important;
+            box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55);
+            animation: micPulse 1.4s infinite;
+        }
+        @keyframes micPulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+            70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+        }
+
+        /* =========================================================
+           CUTE ANIMATED COSMIC ROBOT (AiKo)
+        ========================================================= */
+        .aiko-robot-stage {
+            perspective: 900px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .aiko-robot-svg {
+            display: block;
+            overflow: visible;
+            transform-style: preserve-3d;
+            animation: robotFloat 3.4s ease-in-out infinite;
+            filter: drop-shadow(0 14px 28px rgba(168, 85, 247, 0.35));
+            transition: transform 0.3s ease;
+        }
+
+        .aiko-robot-stage:hover .aiko-robot-svg {
+            filter: drop-shadow(0 18px 36px rgba(236, 72, 153, 0.45));
+        }
+
+        .aiko-hover-shadow {
+            position: absolute;
+            bottom: -4px;
+            width: 58%;
+            height: 12px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.55) 0%, rgba(236, 72, 153, 0.28) 45%, rgba(0, 0, 0, 0) 75%);
+            animation: shadowPulse 3.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .aiko-robot-body-wrap {
+            transform-origin: 60px 72px;
+            transition: transform 0.5s ease;
+        }
+
+        .aiko-head-group {
+            transform-origin: 60px 58px;
+        }
+
+        .aiko-arm-left {
+            transform-origin: 28px 72px;
+            animation: armIdleLeft 3.4s ease-in-out infinite;
+        }
+
+        .aiko-arm-right {
+            transform-origin: 92px 72px;
+            animation: armIdleRight 3.4s ease-in-out infinite;
+        }
+
+        .aiko-antenna-tip {
+            transform-origin: 60px 10px;
+            animation: antennaPulse 1.8s ease-in-out infinite;
+        }
+
+        .aiko-eyes-normal {
+            transform-origin: 60px 41px;
+            animation: robotBlink 4.8s infinite;
+        }
+
+        .aiko-eyes-happy {
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+
+        .aiko-mouth-idle {
+            opacity: 0.9;
+            transition: opacity 0.2s ease;
+        }
+
+        .aiko-mouth-talk {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .aiko-talk-bar {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .aiko-sparkles {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        /* Speech pop bubble for main robot */
+        .aiko-speech-pop {
+            position: absolute;
+            top: -10px;
+            right: -12px;
+            background: rgba(18, 16, 36, 0.92);
+            border: 1px solid rgba(244, 114, 182, 0.45);
+            color: #fdf2f8;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            box-shadow: 0 8px 24px rgba(236, 72, 153, 0.35);
+            opacity: 0;
+            transform: translateY(6px) scale(0.85);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .aiko-speech-pop.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* STATE: WAVING */
+        .robot-waving .aiko-arm-right {
+            animation: armWave 0.42s ease-in-out infinite alternate !important;
+        }
+        .robot-waving .aiko-head-group {
+            animation: headTiltHappy 0.85s ease-in-out infinite alternate;
+        }
+        .robot-waving .aiko-eyes-normal {
+            opacity: 0;
+            animation: none;
+        }
+        .robot-waving .aiko-eyes-happy {
+            opacity: 1;
+        }
+        .robot-waving .aiko-sparkles {
+            opacity: 1;
+            animation: sparklePop 1s ease-in-out infinite;
+        }
+
+        /* STATE: TALKING */
+        .robot-talking .aiko-mouth-idle {
+            opacity: 0;
+        }
+        .robot-talking .aiko-mouth-talk {
+            opacity: 1;
+        }
+        .robot-talking .aiko-talk-bar:nth-child(1) {
+            animation: talkBar 0.36s ease-in-out infinite alternate;
+        }
+        .robot-talking .aiko-talk-bar:nth-child(2) {
+            animation: talkBar 0.28s ease-in-out infinite alternate 0.1s;
+        }
+        .robot-talking .aiko-talk-bar:nth-child(3) {
+            animation: talkBar 0.42s ease-in-out infinite alternate 0.2s;
+        }
+        .robot-talking .aiko-talk-bar:nth-child(4) {
+            animation: talkBar 0.32s ease-in-out infinite alternate 0.05s;
+        }
+        .robot-talking .aiko-talk-bar:nth-child(5) {
+            animation: talkBar 0.38s ease-in-out infinite alternate 0.15s;
+        }
+        .robot-talking .aiko-head-group {
+            animation: headTalkBob 0.45s ease-in-out infinite alternate;
+        }
+        .robot-talking .aiko-arm-left {
+            animation: armTalkLeft 0.7s ease-in-out infinite alternate;
+        }
+        .robot-talking .aiko-arm-right {
+            animation: armTalkRight 0.7s ease-in-out infinite alternate 0.2s;
+        }
+
+        /* STATE: SPINNING */
+        .robot-spinning .aiko-robot-svg {
+            animation: robotSpin360 1.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+        .robot-spinning .aiko-eyes-normal {
+            opacity: 0;
+            animation: none;
+        }
+        .robot-spinning .aiko-eyes-happy {
+            opacity: 1;
+        }
+        .robot-spinning .aiko-sparkles {
+            opacity: 1;
+            animation: sparklePop 0.6s ease-in-out infinite;
+        }
+
+        @keyframes robotFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes shadowPulse {
+            0%, 100% { transform: scaleX(1); opacity: 0.75; }
+            50% { transform: scaleX(0.8); opacity: 0.4; }
+        }
+        @keyframes armIdleLeft {
+            0%, 100% { transform: rotate(6deg); }
+            50% { transform: rotate(-4deg); }
+        }
+        @keyframes armIdleRight {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(4deg); }
+        }
+        @keyframes armWave {
+            0% { transform: rotate(-118deg); }
+            100% { transform: rotate(-152deg); }
+        }
+        @keyframes armTalkLeft {
+            0% { transform: rotate(8deg) translateY(0px); }
+            100% { transform: rotate(-22deg) translateY(-3px); }
+        }
+        @keyframes armTalkRight {
+            0% { transform: rotate(-8deg) translateY(0px); }
+            100% { transform: rotate(22deg) translateY(-3px); }
+        }
+        @keyframes headTiltHappy {
+            0% { transform: rotate(-5deg); }
+            100% { transform: rotate(5deg); }
+        }
+        @keyframes headTalkBob {
+            0% { transform: translateY(0px) rotate(-1.5deg); }
+            100% { transform: translateY(-2.5px) rotate(1.5deg); }
+        }
+        @keyframes antennaPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.22); opacity: 1; }
+        }
+        @keyframes robotBlink {
+            0%, 44%, 48%, 94%, 98%, 100% { transform: scaleY(1); }
+            46%, 96% { transform: scaleY(0.1); }
+        }
+        @keyframes talkBar {
+            0% { transform: scaleY(0.35); }
+            100% { transform: scaleY(1.35); }
+        }
+        @keyframes robotSpin360 {
+            0% { transform: rotateY(0deg) translateY(0px); }
+            50% { transform: rotateY(180deg) translateY(-10px) scale(1.06); }
+            100% { transform: rotateY(360deg) translateY(0px); }
+        }
+        @keyframes sparklePop {
+            0%, 100% { transform: scale(0.95); opacity: 0.85; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+
+        .robot-action-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: all 0.25s ease;
+        }
+        .robot-action-pill:hover, .robot-action-pill.active {
+            background: rgba(236, 72, 153, 0.2);
+            border-color: rgba(244, 114, 182, 0.55);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-pink-500/30 selection:text-white">
+
+    <!-- 3D COSMIC BACKGROUND -->
+    <div id="cosmic-background">
+        <canvas id="universe"></canvas>
+    </div>
+    <div class="cosmic-vignette"></div>
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 inset-x-0 z-40 transition-all duration-300 px-4 sm:px-6 pt-4">
+        <div class="max-w-6xl mx-auto glass rounded-full px-5 sm:px-7 py-3 flex items-center justify-between">
+            <a href="#home" class="font-display font-bold text-lg sm:text-xl tracking-wide flex items-center gap-1.5">
+                LOVE <span class="text-gradient text-2xl leading-none">×</span> AiKo
+            </a>
+
+            <div class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#home" class="hover:text-white transition-colors">Home</a>
+                <a href="#story" class="hover:text-white transition-colors">Our Story</a>
+                <a href="#memories" class="hover:text-white transition-colors">Memories</a>
+                <a href="#aiko" class="hover:text-white transition-colors">AiKo</a>
+            </div>
+
+            <button id="musicBtn" class="flex items-center gap-2.5 text-xs sm:text-sm font-medium px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 transition-all text-slate-200 hover:text-white active:scale-95">
+                <span class="flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </span>
+                <span id="musicLabel">♫ Music</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6" id="home">
+        <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <!-- Hero Content -->
+            <div class="lg:col-span-7 text-center lg:text-left reveal visible">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-pink-400/25 text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-pink-200 uppercase mb-6">
+                    <span>✦</span> A UNIVERSE MADE JUST FOR YOU <span>✦</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.1] tracking-tight mb-6">
+                    In a universe full of stars,<br>
+                    <span class="text-gradient">you are my favorite.</span>
+                </h1>
+
+                <p class="text-slate-300/90 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed mb-9 font-light">
+                    Di antara miliaran bintang dan luasnya semesta,
+                    ada satu dunia kecil yang diciptakan khusus untukmu.
+                    Selamat datang di universe kita.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                    <button id="enterBtn" class="btn-cosmic w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm sm:text-base text-white flex items-center justify-center gap-2 active:scale-95">
+                        Enter Our Universe <span>✦</span>
+                    </button>
+
+                    <button id="aikoBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm sm:text-base glass hover:bg-white/10 border border-white/15 text-white flex items-center justify-center gap-2 transition-all active:scale-95">
+                        Meet AiKo <span class="text-pink-400">♡</span>
+                    </button>
+                </div>
+
+                <div class="mt-14 lg:mt-16 flex flex-col items-center lg:items-start text-[10px] sm:text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+                    <span>SCROLL TO EXPLORE</span>
+                    <div class="scroll-line lg:ml-14"></div>
+                </div>
+            </div>
+
+            <!-- Cosmic Orb Visual -->
+            <div class="lg:col-span-5 flex items-center justify-center reveal visible" style="transition-delay: 150ms;">
+                <div class="cosmic-orb-wrapper">
+                    <div class="orb-glow"></div>
+                    <div class="orb-ring ring-two"></div>
+                    <div class="orb-core">
+                        <div class="orb-heart">♡</div>
+                    </div>
+                    <div class="orb-ring ring-one"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STORY SECTION -->
+    <section class="py-24 sm:py-32 px-4 sm:px-6" id="story">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <div class="text-xs font-semibold tracking-[0.28em] text-cyan-300 uppercase mb-4">
+                01 — OUR STORY
+            </div>
+
+            <h2 class="text-3xl sm:text-5xl font-bold mb-6 tracking-tight">
+                Every universe has a story.
+            </h2>
+
+            <p class="text-slate-300/90 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-12 font-light">
+                Dan ini adalah cerita tentang sebuah dunia,
+                sebuah hati, dan seseorang yang membuat semuanya
+                terasa lebih indah.
+            </p>
+
+            <div class="glass glass-hover rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+                <div class="absolute -top-24 -left-24 w-56 h-56 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-56 h-56 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10">
+                    <div class="w-16 h-16 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 border border-white/15 flex items-center justify-center text-3xl text-pink-300 shadow-lg">
+                        ✧
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-semibold mb-4 text-white">
+                        A story written among the stars.
+                    </h3>
+                    <p class="text-slate-300/90 text-base sm:text-lg max-w-xl mx-auto leading-relaxed font-light">
+                        Beberapa cerita tidak ditulis dengan tinta.
+                        Mereka ditulis oleh waktu, perasaan, kenangan,
+                        dan hal-hal kecil yang tidak pernah terlupakan.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MEMORIES SECTION -->
+    <section class="py-24 sm:py-32 px-4 sm:px-6" id="memories">
+        <div class="max-w-6xl mx-auto text-center reveal">
+            <div class="text-xs font-semibold tracking-[0.28em] text-pink-300 uppercase mb-4">
+                02 — OUR MEMORIES
+            </div>
+
+            <h2 class="text-3xl sm:text-5xl font-bold mb-6 tracking-tight">
+                Little moments.<br><span class="text-gradient">Infinite memories.</span>
+            </h2>
+
+            <p class="text-slate-300/90 text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-14 font-light">
+                Kenangan sederhana yang akan kita simpan
+                di antara bintang-bintang.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Card 1 -->
+                <div class="glass glass-hover rounded-3xl p-8 text-center flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500/25 via-pink-500/15 to-transparent border border-purple-400/25 flex items-center justify-center text-4xl text-purple-200 mb-6 shadow-inner">
+                        ✧
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">First Chapter</h3>
+                    <p class="text-slate-300/85 text-sm leading-relaxed">
+                        Every beautiful story has a beginning.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass glass-hover rounded-3xl p-8 text-center flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-pink-500/25 via-rose-500/15 to-transparent border border-pink-400/25 flex items-center justify-center text-4xl text-pink-200 mb-6 shadow-inner">
+                        ♡
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Little Moments</h3>
+                    <p class="text-slate-300/85 text-sm leading-relaxed">
+                        Small moments, big feelings.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass glass-hover rounded-3xl p-8 text-center flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500/25 via-blue-500/15 to-transparent border border-cyan-400/25 flex items-center justify-center text-4xl text-cyan-200 mb-6 shadow-inner">
+                        ☾
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-2">Our Universe</h3>
+                    <p class="text-slate-300/85 text-sm leading-relaxed">
+                        A place where memories never fade.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AIKO SECTION -->
+    <section class="py-24 sm:py-32 px-4 sm:px-6" id="aiko">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <div class="text-xs font-semibold tracking-[0.28em] text-purple-300 uppercase mb-4">
+                03 — YOUR COSMIC COMPANION
+            </div>
+
+            <h2 class="text-3xl sm:text-5xl font-bold mb-6 tracking-tight">
+                Meet <span class="text-gradient">AiKo.</span>
+            </h2>
+
+            <p class="text-slate-300/90 text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-12 font-light">
+                Sebuah kecerdasan kecil di dalam universe ini,
+                siap menemani perjalananmu.
+            </p>
+
+            <div class="glass rounded-[2rem] p-8 sm:p-12 max-w-xl mx-auto relative overflow-hidden border border-white/15">
+                <div class="absolute inset-0 bg-gradient-to-b from-purple-500/10 via-transparent to-cyan-500/10 pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="relative mb-5 flex flex-col items-center">
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-r from-pink-500/35 via-purple-500/35 to-cyan-400/35 blur-2xl scale-110 pointer-events-none"></div>
+                        <div id="mainAikoRobot" class="aiko-robot-stage" title="Klik AiKo untuk berinteraksi!">
+                            <span id="mainRobotSpeech" class="aiko-speech-pop">Haiii! ♡</span>
+                            <div class="aiko-hover-shadow"></div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Robot Animation Pills -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+                        <button type="button" data-robot-action="wave" class="robot-action-pill px-3.5 py-1.5 rounded-full text-xs text-slate-200 font-medium active:scale-95">
+                            👋 Lambaikan Tangan
+                        </button>
+                        <button type="button" data-robot-action="talk" class="robot-action-pill px-3.5 py-1.5 rounded-full text-xs text-slate-200 font-medium active:scale-95">
+                            💬 Ngomong
+                        </button>
+                        <button type="button" data-robot-action="spin" class="robot-action-pill px-3.5 py-1.5 rounded-full text-xs text-slate-200 font-medium active:scale-95">
+                            🔄 Putar Badan
+                        </button>
+                    </div>
+
+                    <h3 class="text-2xl sm:text-3xl font-bold text-white mb-3">Hello, I'm AiKo.</h3>
+
+                    <p class="text-slate-300/90 text-sm sm:text-base leading-relaxed mb-8 max-w-md font-light">
+                        Aku adalah AiKo, penjaga kecil universe ini.
+                        Kamu bisa ngobrol denganku, bertanya,
+                        atau sekadar berbagi cerita.
+                    </p>
+
+                    <button id="openChat" class="btn-cosmic px-8 py-3.5 rounded-full font-semibold text-sm sm:text-base text-white flex items-center gap-2 active:scale-95">
+                        Talk to AiKo <span>✦</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-12 px-4 sm:px-6 border-t border-white/10 bg-black/30 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="font-display font-bold text-xl tracking-wide mb-2">
+                LOVE <span class="text-gradient">×</span> AiKo
+            </div>
+            <p class="text-slate-300/80 text-sm mb-2">Made with love, somewhere in the universe ♡</p>
+            <p class="text-slate-500 text-xs">© 2026 — Our Little Universe</p>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="glass px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white border border-pink-400/30 shadow-xl flex items-center gap-2">
+            <span class="text-pink-400">✦</span>
+            <span id="toastText">Notifikasi</span>
+        </div>
+    </div>
+
+    <!-- MODERN AI CHAT OVERLAY (Gemini / ChatGPT / Claude Style) -->
+    <div id="chatOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/70 backdrop-blur-md transition-opacity duration-300 opacity-0">
+        <div id="chatContainer" class="w-full max-w-4xl h-[92vh] sm:h-[86vh] rounded-3xl flex flex-col overflow-hidden bg-[#0c0b18]/95 border border-white/15 shadow-[0_30px_100px_rgba(0,0,0,0.85)] transform scale-95 transition-transform duration-300">
+
+            <!-- Chat Header -->
+            <div class="px-4 sm:px-6 py-3.5 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+                <div class="flex items-center gap-3">
+                    <div class="relative flex items-center justify-center">
+                        <div class="absolute -inset-1 rounded-full bg-gradient-to-tr from-pink-500/60 via-purple-500/60 to-cyan-400/60 blur-sm opacity-75"></div>
+                        <div id="headerAikoRobot" class="relative w-11 h-11 rounded-full bg-[#0f0d24]/90 flex items-center justify-center border border-white/15 overflow-visible"></div>
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0c0b18] z-10"></span>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-display font-bold text-white text-base leading-tight">AiKo</h3>
+                            <!-- Model / Mode Selector -->
+                            <select id="modeSelect" class="bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-[11px] text-slate-200 px-2.5 py-0.5 outline-none cursor-pointer transition-colors">
+                                <option value="companion" class="bg-[#121024]">AiKo Companion</option>
+                                <option value="poet" class="bg-[#121024]">Cosmic Poet</option>
+                                <option value="wise" class="bg-[#121024]">Starlight Listener</option>
+                            </select>
+                        </div>
+                        <span class="text-[11px] text-emerald-300/90 flex items-center gap-1">
+                            ● Online in your universe
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="clearChatBtn" title="Obrolan Baru" class="p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+                        <!-- Trash / New Chat Icon -->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                    </button>
+                    <button id="closeChat" title="Tutup" class="p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages Area -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto chat-scroll p-4 sm:p-6 space-y-6">
+                <!-- Welcome Empty State -->
+                <div id="chatWelcome" class="min-h-full flex flex-col items-center justify-center text-center py-8 px-2">
+                    <div class="relative mb-5 flex items-center justify-center">
+                        <div class="absolute -inset-4 rounded-full bg-gradient-to-tr from-pink-500/35 via-purple-500/35 to-cyan-400/35 blur-xl"></div>
+                        <div id="welcomeAikoRobot" class="aiko-robot-stage robot-waving">
+                            <div class="aiko-hover-shadow"></div>
+                        </div>
+                    </div>
+                    <h4 class="font-display text-2xl sm:text-3xl font-bold text-white mb-2">
+                        Halo, aku <span class="text-gradient">AiKo</span> ♡
+                    </h4>
+                    <p class="text-slate-400 text-sm sm:text-base max-w-md mb-8">
+                        Selamat datang di universe kecil kita. Mau ngobrol santai, curhat, atau bikin sesuatu yang indah hari ini?
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
+                        <button class="prompt-chip text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-pink-400/40 transition-all group">
+                            <div class="text-pink-300 text-lg mb-1.5 group-hover:scale-110 transition-transform origin-left">✦</div>
+                            <div class="text-sm font-medium text-white mb-0.5">Ceritakan kisah bintang</div>
+                            <div class="text-[11px] text-slate-400">Kisah hangat di antara galaksi</div>
+                        </button>
+                        <button class="prompt-chip text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/40 transition-all group">
+                            <div class="text-purple-300 text-lg mb-1.5 group-hover:scale-110 transition-transform origin-left">♡</div>
+                            <div class="text-sm font-medium text-white mb-0.5">Buat puisi romantis</div>
+                            <div class="text-[11px] text-slate-400">Tentang semesta & perasaan</div>
+                        </button>
+                        <button class="prompt-chip text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-cyan-400/40 transition-all group">
+                            <div class="text-cyan-300 text-lg mb-1.5 group-hover:scale-110 transition-transform origin-left">☾</div>
+                            <div class="text-sm font-medium text-white mb-0.5">Apa arti namamu?</div>
+                            <div class="text-[11px] text-slate-400">Kenalan lebih dekat dengan AiKo</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Composer Bar (Gemini / ChatGPT / Claude style) -->
+            <div class="px-3 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-[#0c0b18] via-[#0c0b18] to-transparent">
+                <div class="max-w-3xl mx-auto">
+                    <div class="flex items-end gap-2 bg-white/[0.06] border border-white/15 focus-within:border-pink-400/50 focus-within:bg-white/[0.08] focus-within:shadow-[0_0_25px_rgba(236,72,153,0.18)] rounded-[28px] px-3 py-2 transition-all">
+                        <!-- Attach Icon -->
+                        <button id="attachBtn" title="Lampirkan file" class="p-2.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                            </svg>
+                        </button>
+                        <input type="file" id="fileInput" class="hidden" accept="image/*,.txt,.pdf">
+
+                        <!-- Textarea Auto Resize -->
+                        <textarea
+                            id="chatInput"
+                            rows="1"
+                            placeholder="Ketik pesan untuk AiKo..."
+                            class="flex-1 bg-transparent text-white placeholder-slate-400 text-sm sm:text-[15px] leading-relaxed outline-none resize-none max-h-36 py-2.5 px-1"
+                        ></textarea>
+
+                        <!-- Quick Sparkle Prompt Icon -->
+                        <button id="sparkleBtn" title="Inspirasi prompt cepat" class="p-2.5 rounded-full text-slate-400 hover:text-purple-300 hover:bg-white/10 transition-colors shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
+                            </svg>
+                        </button>
+
+                        <!-- Voice / Mic Icon -->
+                        <button id="micBtn" title="Bicara dengan suara" class="p-2.5 rounded-full text-slate-400 hover:text-cyan-300 hover:bg-white/10 transition-colors shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
+                            </svg>
+                        </button>
+
+                        <!-- Send Button -->
+                        <button id="sendBtn" disabled title="Kirim pesan" class="p-2.5 rounded-full bg-white/10 text-slate-500 transition-all shrink-0 disabled:cursor-not-allowed">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-[10px] sm:text-[11px] text-center text-slate-500 mt-2">
+                        AiKo ditenagai oleh Google Gemini • Dibuat khusus untuk universe kita ♡
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API key hanya berada di Cloudflare Worker, tidak di browser.
+        const AIKO_API_URL = "https://YOUR-WORKER.workers.dev/api/chat";
+        /* =========================================================
+           0.5. CUTE ANIMATED COSMIC ROBOT GENERATOR (AiKo)
+        ========================================================= */
+        let robotUidCounter = 0;
+        function createAiKoRobotSVG(sizePx = 148) {
+            const uid = 'aiko-' + (++robotUidCounter);
+            return `
+            <svg class="aiko-robot-svg" width="${sizePx}" height="${sizePx}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Robot AI AiKo">
+                <defs>
+                    <linearGradient id="${uid}-shell" x1="20" y1="15" x2="100" y2="105" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="55%" stop-color="#ede9fe"/>
+                        <stop offset="100%" stop-color="#c4b5fd"/>
+                    </linearGradient>
+                    <linearGradient id="${uid}-visor" x1="30" y1="28" x2="90" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#0f172a"/>
+                        <stop offset="100%" stop-color="#1e1b4b"/>
+                    </linearGradient>
+                    <linearGradient id="${uid}-glow" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#22d3ee"/>
+                        <stop offset="55%" stop-color="#c084fc"/>
+                        <stop offset="100%" stop-color="#f472b6"/>
+                    </linearGradient>
+                    <radialGradient id="${uid}-jet" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+                        <stop offset="60%" stop-color="#a855f7" stop-opacity="0.45"/>
+                        <stop offset="100%" stop-color="#ec4899" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- Sparkles shown when waving/spinning -->
+                <g class="aiko-sparkles">
+                    <path d="M16 24L18.5 29.5L24 32L18.5 34.5L16 40L13.5 34.5L8 32L13.5 29.5L16 24Z" fill="#f472b6"/>
+                    <path d="M104 20L106 24.5L110.5 26.5L106 28.5L104 33L102 28.5L97.5 26.5L102 24.5L104 20Z" fill="#22d3ee"/>
+                    <circle cx="96" cy="52" r="2.6" fill="#fde047"/>
+                    <circle cx="22" cy="56" r="2.2" fill="#c084fc"/>
+                </g>
+
+                <g class="aiko-robot-body-wrap">
+                    <!-- Hover Jetpack Glow -->
+                    <ellipse cx="60" cy="105" rx="18" ry="8" fill="url(#${uid}-jet)"/>
+
+                    <!-- Left Arm -->
+                    <g class="aiko-arm-left">
+                        <rect x="17" y="69" width="14" height="24" rx="7" fill="url(#${uid}-shell)" stroke="#ddd6fe" stroke-width="1"/>
+                        <circle cx="24" cy="91" r="4.5" fill="#22d3ee" opacity="0.85"/>
+                    </g>
+
+                    <!-- Right Arm -->
+                    <g class="aiko-arm-right">
+                        <rect x="89" y="69" width="14" height="24" rx="7" fill="url(#${uid}-shell)" stroke="#ddd6fe" stroke-width="1"/>
+                        <circle cx="96" cy="91" r="4.5" fill="#f472b6" opacity="0.9"/>
+                    </g>
+
+                    <!-- Torso -->
+                    <path d="M36 68C36 64 42 62 60 62C78 62 84 64 84 68L80 94C79 99 73 102 60 102C47 102 41 99 40 94L36 68Z" fill="url(#${uid}-shell)" stroke="#ffffff" stroke-width="1.2"/>
+                    <!-- Chest Core Heart -->
+                    <rect x="47" y="72" width="26" height="15" rx="7.5" fill="#0f172a" stroke="url(#${uid}-glow)" stroke-width="1.4"/>
+                    <path d="M60 83.2C60 83.2 54.5 79.8 54.5 76.9C54.5 75.3 55.8 74.1 57.3 74.1C58.4 74.1 59.4 74.8 60 75.8C60.6 74.8 61.6 74.1 62.7 74.1C64.2 74.1 65.5 75.3 65.5 76.9C65.5 79.8 60 83.2 60 83.2Z" fill="#f472b6"/>
+
+                    <!-- Head Group -->
+                    <g class="aiko-head-group">
+                        <!-- Antenna -->
+                        <line x1="60" y1="21" x2="60" y2="11" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>
+                        <g class="aiko-antenna-tip">
+                            <circle cx="60" cy="9" r="5.5" fill="url(#${uid}-glow)"/>
+                            <circle cx="60" cy="9" r="2.2" fill="#ffffff"/>
+                        </g>
+
+                        <!-- Side Ear Pods -->
+                        <rect x="19" y="34" width="10" height="18" rx="5" fill="#a855f7"/>
+                        <rect x="91" y="34" width="10" height="18" rx="5" fill="#22d3ee"/>
+
+                        <!-- Helmet -->
+                        <rect x="25" y="19" width="70" height="47" rx="22" fill="url(#${uid}-shell)" stroke="#ffffff" stroke-width="1.5"/>
+                        <!-- Glossy Top Highlight -->
+                        <path d="M38 26C44 22.5 52 21.5 64 22.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
+
+                        <!-- Dark Visor Face Screen -->
+                        <rect x="33" y="27" width="54" height="31" rx="14" fill="url(#${uid}-visor)" stroke="url(#${uid}-glow)" stroke-width="1.4"/>
+
+                        <!-- Cheeks -->
+                        <ellipse cx="42" cy="48" rx="4" ry="2.2" fill="#f472b6" opacity="0.5"/>
+                        <ellipse cx="78" cy="48" rx="4" ry="2.2" fill="#f472b6" opacity="0.5"/>
+
+                        <!-- Normal Blinking Eyes -->
+                        <g class="aiko-eyes-normal">
+                            <ellipse cx="47" cy="40" rx="4.5" ry="5.5" fill="#22d3ee"/>
+                            <circle cx="48.5" cy="38.2" r="1.7" fill="#ffffff"/>
+                            <ellipse cx="73" cy="40" rx="4.5" ry="5.5" fill="#22d3ee"/>
+                            <circle cx="74.5" cy="38.2" r="1.7" fill="#ffffff"/>
+                        </g>
+
+                        <!-- Happy Arc Eyes (^ ^) -->
+                        <g class="aiko-eyes-happy">
+                            <path d="M42 42C43.5 36.5 50.5 36.5 52 42" stroke="#f472b6" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                            <path d="M68 42C69.5 36.5 76.5 36.5 78 42" stroke="#f472b6" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                        </g>
+
+                        <!-- Idle Cute Smile -->
+                        <path class="aiko-mouth-idle" d="M55 49.5C57.5 52 62.5 52 65 49.5" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+                        <!-- Talking Sound-Wave Mouth Bars -->
+                        <g class="aiko-mouth-talk">
+                            <rect class="aiko-talk-bar" x="51" y="48.5" width="2.4" height="5" rx="1.2" fill="#22d3ee"/>
+                            <rect class="aiko-talk-bar" x="55" y="47" width="2.4" height="8" rx="1.2" fill="#c084fc"/>
+                            <rect class="aiko-talk-bar" x="59" y="46" width="2.4" height="10" rx="1.2" fill="#f472b6"/>
+                            <rect class="aiko-talk-bar" x="63" y="47" width="2.4" height="8" rx="1.2" fill="#c084fc"/>
+                            <rect class="aiko-talk-bar" x="67" y="48.5" width="2.4" height="5" rx="1.2" fill="#22d3ee"/>
+                        </g>
+                    </g>
+                </g>
+            </svg>`;
+        }
+
+        function initAiKoRobots() {
+            const mainRobot = document.getElementById('mainAikoRobot');
+            const headerRobot = document.getElementById('headerAikoRobot');
+            const welcomeRobot = document.getElementById('welcomeAikoRobot');
+
+            if (mainRobot) {
+                mainRobot.insertAdjacentHTML('afterbegin', createAiKoRobotSVG(156));
+            }
+            if (headerRobot) {
+                headerRobot.innerHTML = createAiKoRobotSVG(38);
+            }
+            if (welcomeRobot) {
+                welcomeRobot.insertAdjacentHTML('afterbegin', createAiKoRobotSVG(112));
+            }
+
+            // Interactive & Autonomous Animation Cycle for Main Robot
+            const speechPop = document.getElementById('mainRobotSpeech');
+            const actionPills = document.querySelectorAll('.robot-action-pill');
+            const actions = ['wave', 'talk', 'spin', 'idle'];
+            const speechMap = {
+                wave: 'Haiii! ♡',
+                talk: 'Yuk ngobrol! ✦',
+                spin: 'Weee~ ✨',
+                idle: ''
+            };
+            let currentActionIdx = 0;
+            let actionTimer = null;
+            let speechTimer = null;
+
+            function setRobotState(action, isManual = false) {
+                if (!mainRobot) return;
+                mainRobot.classList.remove('robot-waving', 'robot-talking', 'robot-spinning');
+                actionPills.forEach(p => p.classList.toggle('active', p.dataset.robotAction === action));
+
+                if (action === 'wave') mainRobot.classList.add('robot-waving');
+                if (action === 'talk') mainRobot.classList.add('robot-talking');
+                if (action === 'spin') {
+                    void mainRobot.offsetWidth; // restart spin animation cleanly
+                    mainRobot.classList.add('robot-spinning');
+                }
+
+                if (speechPop) {
+                    const msg = speechMap[action] || '';
+                    if (msg) {
+                        speechPop.textContent = msg;
+                        speechPop.classList.add('show');
+                        clearTimeout(speechTimer);
+                        speechTimer = setTimeout(() => speechPop.classList.remove('show'), 2200);
+                    } else {
+                        speechPop.classList.remove('show');
+                    }
+                }
+
+                if (isManual) {
+                    clearInterval(actionTimer);
+                    actionTimer = setInterval(cycleNextAction, 4200);
+                }
+            }
+
+            function cycleNextAction() {
+                currentActionIdx = (currentActionIdx + 1) % actions.length;
+                setRobotState(actions[currentActionIdx], false);
+            }
+
+            if (mainRobot) {
+                mainRobot.addEventListener('click', () => {
+                    currentActionIdx = (currentActionIdx + 1) % 3;
+                    setRobotState(actions[currentActionIdx], true);
+                });
+                actionPills.forEach(pill => {
+                    pill.addEventListener('click', () => {
+                        setRobotState(pill.dataset.robotAction, true);
+                    });
+                });
+                // Start lively cycle
+                setRobotState('wave', false);
+                actionTimer = setInterval(cycleNextAction, 3800);
+            }
+        }
+
+        /* =========================================================
+           1. UTILITIES: TOAST & CLIPBOARD
+        ========================================================= */
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Pesan disalin ke clipboard');
+            } catch (err) {
+                showToast('Gagal menyalin pesan');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* =========================================================
+           2. THREE.JS 3D COSMIC BACKGROUND (Stars, Galaxy, Nebula, Planets, Shooting Stars)
+        ========================================================= */
+        function initUniverse() {
+            const canvas = document.getElementById('universe');
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x03030a, 0.00055);
+
+            const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.set(0, 6, 90);
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Lighting for 3D Planets
+            const ambientLight = new THREE.AmbientLight(0x281f47, 1.3);
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.PointLight(0xf472b6, 2.2, 500);
+            keyLight.position.set(80, 60, 70);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.PointLight(0x22d3ee, 2.4, 500);
+            rimLight.position.set(-90, -30, 50);
+            scene.add(rimLight);
+
+            // Helper for soft circular particle texture
+            function createGlowTexture(innerColor, outerColor) {
+                const size = 64;
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                const ctx = c.getContext('2d');
+                const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+                grad.addColorStop(0, innerColor);
+                grad.addColorStop(0.4, outerColor);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, size, size);
+                return new THREE.CanvasTexture(c);
+            }
+
+            const starTexture = createGlowTexture('rgba(255,255,255,1)', 'rgba(200,220,255,0.45)');
+            const nebulaTexture = createGlowTexture('rgba(255,255,255,0.55)', 'rgba(168,85,247,0.12)');
+
+            // A. Multi-colored Twinkling Starfield
+            const starCount = 3200;
+            const starGeo = new THREE.BufferGeometry();
+            const starPositions = new Float32Array(starCount * 3);
+            const starColors = new Float32Array(starCount * 3);
+            const starPalette = [
+                new THREE.Color(0xffffff),
+                new THREE.Color(0xbae6fd), // light blue
+                new THREE.Color(0xd8b4fe), // soft purple
+                new THREE.Color(0xfde68a), // gold
+                new THREE.Color(0xfbcfe8)  // soft pink
+            ];
+
+            for (let i = 0; i < starCount; i++) {
+                const i3 = i * 3;
+                const r = 120 + Math.random() * 520;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                starPositions[i3] = r * Math.sin(phi) * Math.cos(theta);
+                starPositions[i3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+                starPositions[i3 + 2] = r * Math.cos(phi);
+
+                const col = starPalette[Math.floor(Math.random() * starPalette.length)];
+                starColors[i3] = col.r;
+                starColors[i3 + 1] = col.g;
+                starColors[i3 + 2] = col.b;
+            }
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+            starGeo.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+            const starMat = new THREE.PointsMaterial({
+                size: 1.9,
+                map: starTexture,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.9,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const stars = new THREE.Points(starGeo, starMat);
+            scene.add(stars);
+
+            // B. 3D Spiral Galaxy
+            const galaxyGroup = new THREE.Group();
+            const galaxyCount = 4200;
+            const galaxyGeo = new THREE.BufferGeometry();
+            const gPos = new Float32Array(galaxyCount * 3);
+            const gCol = new Float32Array(galaxyCount * 3);
+            const innerColor = new THREE.Color('#f472b6');
+            const midColor = new THREE.Color('#a855f7');
+            const outerColor = new THREE.Color('#22d3ee');
+
+            for (let i = 0; i < galaxyCount; i++) {
+                const i3 = i * 3;
+                const radius = Math.random() * 88;
+                const branches = 4;
+                const spinAngle = radius * 0.14;
+                const branchAngle = ((i % branches) / branches) * Math.PI * 2;
+                const randomness = Math.pow(Math.random(), 2.2) * (radius * 0.28 + 1.5);
+
+                const rx = (Math.random() < 0.5 ? 1 : -1) * randomness;
+                const ry = (Math.random() < 0.5 ? 1 : -1) * randomness * 0.45;
+                const rz = (Math.random() < 0.5 ? 1 : -1) * randomness;
+
+                gPos[i3] = Math.cos(branchAngle + spinAngle) * radius + rx;
+                gPos[i3 + 1] = ry;
+                gPos[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + rz;
+
+                const t = radius / 88;
+                const mixedColor = t < 0.5
+                    ? innerColor.clone().lerp(midColor, t * 2)
+                    : midColor.clone().lerp(outerColor, (t - 0.5) * 2);
+
+                gCol[i3] = mixedColor.r;
+                gCol[i3 + 1] = mixedColor.g;
+                gCol[i3 + 2] = mixedColor.b;
+            }
+            galaxyGeo.setAttribute('position', new THREE.BufferAttribute(gPos, 3));
+            galaxyGeo.setAttribute('color', new THREE.BufferAttribute(gCol, 3));
+
+            const galaxyMat = new THREE.PointsMaterial({
+                size: 1.45,
+                map: starTexture,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.78,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const galaxy = new THREE.Points(galaxyGeo, galaxyMat);
+            galaxyGroup.add(galaxy);
+            galaxyGroup.rotation.x = 0.48;
+            galaxyGroup.rotation.z = -0.22;
+            galaxyGroup.position.set(0, -14, -55);
+            scene.add(galaxyGroup);
+
+            // C. Nebula Cloud Particles
+            const nebCount = 120;
+            const nebGeo = new THREE.BufferGeometry();
+            const nebPos = new Float32Array(nebCount * 3);
+            const nebCol = new Float32Array(nebCount * 3);
+            const nebColors = [
+                new THREE.Color('#9333ea'),
+                new THREE.Color('#ec4899'),
+                new THREE.Color('#06b6d4')
+            ];
+            for (let i = 0; i < nebCount; i++) {
+                const i3 = i * 3;
+                nebPos[i3] = (Math.random() - 0.5) * 220;
+                nebPos[i3 + 1] = (Math.random() - 0.5) * 120;
+                nebPos[i3 + 2] = -40 - Math.random() * 140;
+                const c = nebColors[i % nebColors.length];
+                nebCol[i3] = c.r;
+                nebCol[i3 + 1] = c.g;
+                nebCol[i3 + 2] = c.b;
+            }
+            nebGeo.setAttribute('position', new THREE.BufferAttribute(nebPos, 3));
+            nebGeo.setAttribute('color', new THREE.BufferAttribute(nebCol, 3));
+            const nebMat = new THREE.PointsMaterial({
+                size: 46,
+                map: nebulaTexture,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.16,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const nebula = new THREE.Points(nebGeo, nebMat);
+            scene.add(nebula);
+
+            // D. 3D Cosmic Planets
+            // Planet 1: Ringed Saturn-like planet
+            const saturnGroup = new THREE.Group();
+            const saturnGeo = new THREE.SphereGeometry(9, 48, 48);
+            const saturnMat = new THREE.MeshStandardMaterial({
+                color: 0x6d28d9,
+                emissive: 0x2e1065,
+                emissiveIntensity: 0.45,
+                roughness: 0.55,
+                metalness: 0.15
+            });
+            const saturnMesh = new THREE.Mesh(saturnGeo, saturnMat);
+            saturnGroup.add(saturnMesh);
+
+            const ringGeo = new THREE.RingGeometry(12.5, 20.5, 64);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0xf472b6,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.42
+            });
+            const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+            ringMesh.rotation.x = Math.PI / 2.4;
+            saturnGroup.add(ringMesh);
+            saturnGroup.position.set(-48, 22, -45);
+            saturnGroup.rotation.z = 0.25;
+            scene.add(saturnGroup);
+
+            // Planet 2: Cyan Ice Planet
+            const cyanPlanet = new THREE.Mesh(
+                new THREE.SphereGeometry(5.5, 36, 36),
+                new THREE.MeshStandardMaterial({
+                    color: 0x06b6d4,
+                    emissive: 0x083344,
+                    emissiveIntensity: 0.55,
+                    roughness: 0.4,
+                    metalness: 0.2
+                })
+            );
+            cyanPlanet.position.set(52, -22, -30);
+            scene.add(cyanPlanet);
+
+            // Planet 3: Distant Rose Moon
+            const roseMoon = new THREE.Mesh(
+                new THREE.SphereGeometry(3.2, 28, 28),
+                new THREE.MeshStandardMaterial({
+                    color: 0xfbcfe8,
+                    emissive: 0x831843,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.7
+                })
+            );
+            roseMoon.position.set(36, 34, -80);
+            scene.add(roseMoon);
+
+            // E. Shooting Stars
+            const shootingStars = [];
+            function spawnShootingStar() {
+                const length = 18 + Math.random() * 16;
+                const geo = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(-length, length * 0.45, 0)
+                ]);
+                const mat = new THREE.LineBasicMaterial({
+                    color: Math.random() > 0.5 ? 0xffffff : 0xbae6fd,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                const line = new THREE.Line(geo, mat);
+                line.position.set(
+                    60 + Math.random() * 90,
+                    20 + Math.random() * 55,
+                    -20 - Math.random() * 60
+                );
+                line.userData = {
+                    vx: -2.2 - Math.random() * 1.4,
+                    vy: -1.0 - Math.random() * 0.6,
+                    life: 1.0
+                };
+                scene.add(line);
+                shootingStars.push(line);
+            }
+
+            // Mouse & Scroll Parallax
+            let mouseX = 0, mouseY = 0, scrollY = 0;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+            window.addEventListener('scroll', () => {
+                scrollY = window.scrollY;
+            });
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Animation Loop
+            let time = 0;
+            function animate() {
+                requestAnimationFrame(animate);
+                time += 0.008;
+
+                // Rotate Galaxy & Stars
+                galaxy.rotation.y += 0.0009;
+                stars.rotation.y += 0.00018;
+                starMat.opacity = 0.78 + Math.sin(time * 2.2) * 0.14;
+                nebula.rotation.z += 0.0002;
+
+                // Rotate Planets
+                saturnMesh.rotation.y += 0.0022;
+                saturnGroup.position.y = 22 + Math.sin(time * 0.9) * 1.6;
+                cyanPlanet.rotation.y -= 0.003;
+                cyanPlanet.position.y = -22 + Math.cos(time * 1.1) * 1.4;
+                roseMoon.position.y = 34 + Math.sin(time * 1.3) * 1.1;
+
+                // Shooting stars spawn & update
+                if (Math.random() < 0.008) spawnShootingStar();
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const s = shootingStars[i];
+                    s.position.x += s.userData.vx;
+                    s.position.y += s.userData.vy;
+                    s.userData.life -= 0.015;
+                    s.material.opacity = Math.max(0, s.userData.life);
+                    if (s.userData.life <= 0) {
+                        scene.remove(s);
+                        s.geometry.dispose();
+                        s.material.dispose();
+                        shootingStars.splice(i, 1);
+                    }
+                }
+
+                // Smooth Parallax
+                const targetX = mouseX * 10;
+                const targetY = -mouseY * 6 + 6 - scrollY * 0.012;
+                camera.position.x += (targetX - camera.position.x) * 0.035;
+                camera.position.y += (targetY - camera.position.y) * 0.035;
+                camera.lookAt(0, -scrollY * 0.006, -30);
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        /* =========================================================
+           3. AMBIENT COSMIC MUSIC (Web Audio API)
+        ========================================================= */
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicGain = null;
+        let chordInterval = null;
+
+        function startCosmicMusic() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            musicGain = audioCtx.createGain();
+            musicGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            musicGain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 2.0);
+            musicGain.connect(audioCtx.destination);
+
+            const chords = [
+                [220.00, 261.63, 329.63, 493.88], // Am9
+                [174.61, 220.00, 261.63, 329.63], // Fmaj7
+                [196.00, 246.94, 293.66, 392.00], // G
+                [164.81, 196.00, 246.94, 329.63]  // Em7
+            ];
+            let chordIndex = 0;
+
+            function playPadChord() {
+                if (!isMusicPlaying || !audioCtx) return;
+                const now = audioCtx.currentTime;
+                const freqs = chords[chordIndex % chords.length];
+                chordIndex++;
+
+                freqs.forEach((f, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const filter = audioCtx.createBiquadFilter();
+                    const noteGain = audioCtx.createGain();
+
+                    osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(650, now);
+
+                    noteGain.gain.setValueAtTime(0.0001, now);
+                    noteGain.gain.exponentialRampToValueAtTime(0.18 / freqs.length, now + 1.8);
+                    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.8);
+
+                    osc.connect(filter);
+                    filter.connect(noteGain);
+                    noteGain.connect(musicGain);
+
+                    osc.start(now);
+                    osc.stop(now + 6.0);
+                });
+            }
+
+            isMusicPlaying = true;
+            playPadChord();
+            chordInterval = setInterval(playPadChord, 4800);
+        }
+
+        function stopCosmicMusic() {
+            isMusicPlaying = false;
+            clearInterval(chordInterval);
+            if (musicGain && audioCtx) {
+                musicGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.8);
+            }
+        }
+
+        const musicBtn = document.getElementById('musicBtn');
+        const musicLabel = document.getElementById('musicLabel');
+        musicBtn.addEventListener('click', () => {
+            if (!isMusicPlaying) {
+                startCosmicMusic();
+                musicBtn.classList.add('music-playing', 'border-pink-400/50', 'bg-pink-500/15', 'text-pink-200');
+                musicLabel.textContent = 'Playing';
+                showToast('Musik ambient luar angkasa aktif');
+            } else {
+                stopCosmicMusic();
+                musicBtn.classList.remove('music-playing', 'border-pink-400/50', 'bg-pink-500/15', 'text-pink-200');
+                musicLabel.textContent = '♫ Music';
+                showToast('Musik dijeda');
+            }
+        });
+
+        /* =========================================================
+           4. SCROLL REVEAL & NAVIGATION
+        ========================================================= */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.14 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        document.getElementById('enterBtn').addEventListener('click', () => {
+            document.getElementById('story').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        /* =========================================================
+           5. MODERN AI CHAT (AiKo) + GEMINI API
+        ========================================================= */
+        const chatOverlay = document.getElementById('chatOverlay');
+        const chatContainer = document.getElementById('chatContainer');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatWelcome = document.getElementById('chatWelcome');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const modeSelect = document.getElementById('modeSelect');
+        const micBtn = document.getElementById('micBtn');
+        const attachBtn = document.getElementById('attachBtn');
+        const fileInput = document.getElementById('fileInput');
+        const sparkleBtn = document.getElementById('sparkleBtn');
+
+        let conversationHistory = [];
+        let lastUserPrompt = '';
+        let isGenerating = false;
+
+        function openChat() {
+            chatOverlay.classList.remove('hidden');
+            chatOverlay.classList.add('flex');
+            requestAnimationFrame(() => {
+                chatOverlay.classList.remove('opacity-0');
+                chatContainer.classList.remove('scale-95');
+                chatContainer.classList.add('scale-100');
+            });
+            setTimeout(() => chatInput.focus(), 200);
+        }
+
+        function closeChat() {
+            chatOverlay.classList.add('opacity-0');
+            chatContainer.classList.remove('scale-100');
+            chatContainer.classList.add('scale-95');
+            setTimeout(() => {
+                chatOverlay.classList.add('hidden');
+                chatOverlay.classList.remove('flex');
+            }, 280);
+        }
+
+        document.getElementById('openChat').addEventListener('click', openChat);
+        document.getElementById('aikoBtn').addEventListener('click', openChat);
+        document.getElementById('closeChat').addEventListener('click', closeChat);
+        chatOverlay.addEventListener('click', (e) => {
+            if (e.target === chatOverlay) closeChat();
+        });
+
+        // Clear Chat
+        document.getElementById('clearChatBtn').addEventListener('click', () => {
+            conversationHistory = [];
+            lastUserPrompt = '';
+            chatMessages.innerHTML = '';
+            chatMessages.appendChild(chatWelcome);
+            chatWelcome.classList.remove('hidden');
+            showToast('Obrolan baru dimulai');
+        });
+
+        // Auto-resize textarea & toggle send button glow
+        function updateComposerState() {
+            chatInput.style.height = 'auto';
+            chatInput.style.height = Math.min(chatInput.scrollHeight, 140) + 'px';
+            const hasText = chatInput.value.trim().length > 0;
+            sendBtn.disabled = !hasText || isGenerating;
+            if (hasText && !isGenerating) {
+                sendBtn.className = 'p-2.5 rounded-full btn-cosmic text-white transition-all shrink-0 cursor-pointer active:scale-95';
+            } else {
+                sendBtn.className = 'p-2.5 rounded-full bg-white/10 text-slate-500 transition-all shrink-0 disabled:cursor-not-allowed';
+            }
+        }
+        chatInput.addEventListener('input', updateComposerState);
+
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendBtn.disabled) handleSendMessage();
+            }
+        });
+
+        sendBtn.addEventListener('click', handleSendMessage);
+
+        // Quick Prompt Chips
+        document.querySelectorAll('.prompt-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const title = chip.querySelector('div.font-medium').textContent.trim();
+                chatInput.value = title;
+                updateComposerState();
+                handleSendMessage();
+            });
+        });
+
+        // Sparkle Inspiration Button
+        const inspirations = [
+            'Buat kalimat gombalan manis bernuansa luar angkasa',
+            'Ceritakan legenda singkat tentang rasi bintang malam ini',
+            'Kasih aku 3 hal kecil yang bikin hari terasa lebih hangat',
+            'Menurutmu, seperti apa warna semesta saat kita sedang bahagia?'
+        ];
+        sparkleBtn.addEventListener('click', () => {
+            chatInput.value = inspirations[Math.floor(Math.random() * inspirations.length)];
+            updateComposerState();
+            chatInput.focus();
+        });
+
+        // Attach File Button (simulated info)
+        attachBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                showToast(`File "${fileInput.files[0].name}" siap (simulasi)`);
+                fileInput.value = '';
+            }
+        });
+
+        // Voice Input (Web Speech API)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isListening = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'id-ID';
+            recognition.interimResults = false;
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                chatInput.value = (chatInput.value ? chatInput.value + ' ' : '') + transcript;
+                updateComposerState();
+            };
+            recognition.onend = () => {
+                isListening = false;
+                micBtn.classList.remove('mic-listening');
+            };
+            recognition.onerror = () => {
+                isListening = false;
+                micBtn.classList.remove('mic-listening');
+                showToast('Suara tidak terdeteksi');
+            };
+        }
+
+        micBtn.addEventListener('click', () => {
+            if (!recognition) {
+                showToast('Browser tidak mendukung input suara');
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+            } else {
+                isListening = true;
+                micBtn.classList.add('mic-listening');
+                showToast('Mendengarkan suara...');
+                recognition.start();
+            }
+        });
+
+        // Format simple markdown bold/italic/newlines safely
+        function formatMessageHTML(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em class="text-pink-200">$1</em>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function appendUserMessage(text) {
+            chatWelcome.classList.add('hidden');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex justify-end';
+            wrapper.innerHTML = `
+                <div class="max-w-[85%] sm:max-w-[75%] rounded-3xl rounded-tr-sm px-5 py-3 bg-gradient-to-br from-purple-600/80 to-pink-600/75 text-white text-sm sm:text-[15px] leading-relaxed shadow-lg border border-white/10">
+                    ${formatMessageHTML(text)}
+                </div>
+            `;
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function appendTypingIndicator() {
+            const wrapper = document.createElement('div');
+            wrapper.id = 'typingIndicator';
+            wrapper.className = 'flex items-start gap-3';
+            wrapper.innerHTML = `
+                <div class="w-9 h-9 rounded-full bg-white/5 border border-white/15 flex items-center justify-center shrink-0 mt-0.5 robot-talking">
+                    ${createAiKoRobotSVG(30)}
+                </div>
+                <div class="rounded-3xl rounded-tl-sm px-5 py-4 bg-white/[0.05] border border-white/10 flex items-center gap-1.5">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            `;
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function appendAiMessage(text) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-start gap-3 group';
+            const contentId = 'msg-' + Date.now();
+            wrapper.innerHTML = `
+                <div class="w-9 h-9 rounded-full bg-white/5 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
+                    ${createAiKoRobotSVG(30)}
+                </div>
+                <div class="flex-1 max-w-[88%] sm:max-w-[80%]">
+                    <div id="${contentId}" class="text-slate-200 text-sm sm:text-[15px] leading-relaxed py-1">
+                        ${formatMessageHTML(text)}
+                    </div>
+                    <div class="flex items-center gap-1 mt-2 opacity-80 group-hover:opacity-100 transition-opacity">
+                        <button class="copy-btn p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors" title="Salin">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                        </button>
+                        <button class="like-btn p-1.5 rounded-lg text-slate-400 hover:text-pink-400 hover:bg-white/10 transition-colors" title="Suka">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </button>
+                        <button class="regen-btn p-1.5 rounded-lg text-slate-400 hover:text-cyan-300 hover:bg-white/10 transition-colors" title="Buat ulang jawaban">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            wrapper.querySelector('.copy-btn').addEventListener('click', () => copyTextToClipboard(text));
+            wrapper.querySelector('.like-btn').addEventListener('click', (e) => {
+                const btn = e.currentTarget;
+                btn.classList.toggle('text-pink-400');
+                showToast('AiKo senang kamu menyukainya ♡');
+            });
+            wrapper.querySelector('.regen-btn').addEventListener('click', () => {
+                if (lastUserPrompt && !isGenerating) {
+                    callGeminiForAiKo(lastUserPrompt, true);
+                }
+            });
+        }
+
+        function getSystemPrompt() {
+            const mode = modeSelect.value;
+            if (mode === 'poet') {
+                return 'Kamu adalah AiKo dalam mode Cosmic Poet, penyair lembut penjaga universe cinta bernama LOVE × AiKo. Balas dalam bahasa Indonesia yang puitis, romantis, penuh metafora bintang dan galaksi, namun tetap hangat dan tidak terlalu panjang.';
+            }
+            if (mode === 'wise') {
+                return 'Kamu adalah AiKo dalam mode Starlight Listener, pendengar yang sangat empatik, menenangkan, dan bijaksana di dalam universe LOVE × AiKo. Balas dalam bahasa Indonesia yang lembut, suportif, dan menenangkan hati.';
+            }
+            return 'Kamu adalah AiKo, AI pendamping yang hangat, manis, cerdas, dan sedikit romantis yang menjaga universe kecil bernama LOVE × AiKo. Balas dalam bahasa Indonesia yang santai, akrab, dan menyentuh hati. Sesekali gunakan simbol ✦ atau ♡.';
+        }
+
+        async function callGeminiForAiKo(userText, isRegen = false) {
+            if (isGenerating) return;
+            isGenerating = true;
+            updateComposerState();
+            appendTypingIndicator();
+            const headerRobot = document.getElementById('headerAikoRobot');
+            if (headerRobot) headerRobot.classList.add('robot-talking');
+            if (!isRegen) conversationHistory.push({ role: 'user', content: userText });
+            try {
+                const WORKER_URL = "https://love-aiko-gemini.zhongyu337.workers.dev/api/chat";
+
+async function kirimPesanKeAiKo(pesanUser) {
+  const response = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      system: "Kamu adalah AiKo, AI companion yang hangat, manis, dan tinggal di universe luar angkasa kecil. Selalu balas dalam bahasa Indonesia yang santai dan akrab.",
+      messages: [
+        { role: "user", content: pesanUser }
+      ]
+    })
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error || `Error HTTP ${response.status}`);
+  }
+
+  return data.reply;
+}
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || `Server AI merespons ${response.status}`);
+                if (typeof result.reply !== 'string' || !result.reply.trim()) throw new Error('Jawaban AI kosong.');
+                conversationHistory.push({ role: 'assistant', content: result.reply });
+                appendAiMessage(result.reply);
+            } catch (err) {
+                if (!isRegen && conversationHistory.at(-1)?.role === 'user') conversationHistory.pop();
+                appendAiMessage(`Maaf bro, koneksi otak AiKo belum tersedia. ${err.message} Periksa URL Worker dan konfigurasi Gemini.`);
+            } finally {
+                document.getElementById('typingIndicator')?.remove();
+                if (headerRobot) headerRobot.classList.remove('robot-talking');
+                isGenerating = false;
+                updateComposerState();
+            }
+        }
+
+        function handleSendMessage() {
+            const text = chatInput.value.trim();
+            if (!text || isGenerating) return;
+            lastUserPrompt = text;
+            chatInput.value = '';
+            updateComposerState();
+            appendUserMessage(text);
+            callGeminiForAiKo(text, false);
+        }
+
+        /* =========================================================
+           6. INIT ON WINDOW LOAD
+        ========================================================= */
+        window.addEventListener('load', () => {
+            initUniverse();
+            initAiKoRobots();
+        });
+    </script>
+</body>
+</html>

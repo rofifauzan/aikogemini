@@ -1,0 +1,1016 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+:root {
+    --blue: #65caff;
+    --blue-light: #a4e3ff;
+    --purple: #a77bff;
+    --white: #f3f6ff;
+    --bg: #030611;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+
+    background:
+        radial-gradient(circle at 75% 35%,
+        rgba(29, 72, 145, .16), transparent 35%),
+        radial-gradient(circle at 15% 70%,
+        rgba(103, 35, 161, .13), transparent 35%),
+        linear-gradient(180deg, #030611, #060918, #02040a);
+}
+
+/* STARS */
+
+.stars {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 3s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+    0%, 100% {
+        opacity: .15;
+        transform: scale(.7);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.5);
+    }
+}
+
+/* SHOOTING STAR */
+
+.shooting-star {
+    position: fixed;
+    top: 10%;
+    left: -150px;
+    width: 150px;
+    height: 2px;
+    z-index: -1;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #8edaff,
+        white
+    );
+
+    box-shadow: 0 0 20px #67cfff;
+
+    transform: rotate(-25deg);
+    animation: shooting 8s linear infinite;
+}
+
+@keyframes shooting {
+    0% {
+        transform: translate(0, 0) rotate(-25deg);
+        opacity: 0;
+    }
+
+    5% {
+        opacity: 1;
+    }
+
+    15% {
+        transform: translate(110vw, 50vh) rotate(-25deg);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translate(110vw, 50vh) rotate(-25deg);
+        opacity: 0;
+    }
+}
+
+/* PLANETS */
+
+.planet {
+    position: fixed;
+    border-radius: 50%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.planet-one {
+    width: 100px;
+    height: 100px;
+    top: 65%;
+    left: 5%;
+
+    background: radial-gradient(
+        circle at 30% 30%,
+        #c3eaff,
+        #2a6ebd,
+        #081329
+    );
+
+    box-shadow: 0 0 45px rgba(69, 160, 255, .25);
+
+    animation: floatPlanet 12s ease-in-out infinite;
+}
+
+.planet-two {
+    width: 45px;
+    height: 45px;
+    top: 20%;
+    right: 12%;
+
+    background: radial-gradient(
+        circle at 30% 30%,
+        #d5baff,
+        #7045a8,
+        #170b2c
+    );
+
+    box-shadow: 0 0 30px rgba(166, 105, 255, .25);
+
+    animation: floatPlanet 8s ease-in-out infinite reverse;
+}
+
+@keyframes floatPlanet {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-35px);
+    }
+}
+
+/* NAVBAR */
+
+.navbar {
+    width: 100%;
+    height: 85px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 8%;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+
+    background: rgba(4, 8, 20, .25);
+    backdrop-filter: blur(12px);
+
+    border-bottom: 1px solid rgba(130, 190, 255, .08);
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    font-weight: 600;
+}
+
+.logo span {
+    color: var(--blue);
+}
+
+.nav-links {
+    display: flex;
+    gap: 35px;
+}
+
+.nav-links a {
+    color: #aebbd1;
+    text-decoration: none;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.nav-links a:hover {
+    color: var(--blue);
+    text-shadow: 0 0 15px var(--blue);
+}
+
+.music-btn {
+    border: 1px solid rgba(101, 202, 255, .5);
+    background: rgba(45, 108, 160, .1);
+    color: var(--blue);
+
+    padding: 10px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+
+    transition: .3s;
+}
+
+.music-btn:hover {
+    background: rgba(101, 202, 255, .15);
+    box-shadow: 0 0 20px rgba(101, 202, 255, .2);
+}
+
+/* HERO */
+
+.hero {
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+
+    padding: 120px 10% 80px;
+    position: relative;
+}
+
+.hero-content {
+    width: 60%;
+    z-index: 2;
+}
+
+.tag {
+    display: inline-block;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+
+    color: var(--blue);
+    border: 1px solid rgba(101, 202, 255, .25);
+
+    padding: 10px 15px;
+    border-radius: 30px;
+
+    background: rgba(49, 114, 164, .08);
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: clamp(35px, 5vw, 70px);
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    background: linear-gradient(
+        90deg,
+        #6bcfff,
+        #a9dfff,
+        #b99aff
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-desc {
+    max-width: 550px;
+
+    color: #a5b2c9;
+    font-size: 14px;
+    line-height: 2;
+
+    margin-top: 25px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 35px;
+}
+
+.primary-btn,
+.secondary-btn {
+    padding: 15px 25px;
+    border-radius: 30px;
+
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+
+    transition: .3s;
+}
+
+.primary-btn {
+    border: none;
+
+    color: #03101e;
+    font-weight: 600;
+
+    background: linear-gradient(
+        120deg,
+        #64caff,
+        #b0e9ff
+    );
+
+    box-shadow: 0 0 25px rgba(101, 202, 255, .2);
+}
+
+.primary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 35px rgba(101, 202, 255, .5);
+}
+
+.secondary-btn {
+    color: var(--blue);
+    border: 1px solid rgba(101, 202, 255, .4);
+    background: rgba(11, 24, 45, .5);
+}
+
+.secondary-btn:hover {
+    background: rgba(101, 202, 255, .1);
+    transform: translateY(-3px);
+}
+
+/* SCROLL INDICATOR */
+
+.scroll-text {
+    position: absolute;
+    bottom: 35px;
+
+    color: #60728f;
+    font-family: 'Orbitron', sans-serif;
+
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.scroll-line {
+    width: 1px;
+    height: 35px;
+
+    background: linear-gradient(
+        white,
+        transparent
+    );
+
+    margin: 15px auto 0;
+}
+
+/* COSMIC ORB */
+
+.cosmic-orb {
+    position: absolute;
+
+    width: 400px;
+    height: 400px;
+
+    right: 8%;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.orb-glow {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+
+    border-radius: 50%;
+
+    background: rgba(54, 127, 255, .18);
+    filter: blur(90px);
+}
+
+.orb {
+    width: 240px;
+    height: 240px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle at 30% 25%,
+        #b9edff,
+        #4b9bdf 15%,
+        #153a7b 45%,
+        #080e29 75%,
+        #02040c);
+
+    box-shadow:
+        inset -30px -25px 50px #02040c,
+        inset 15px 10px 30px rgba(180, 225, 255, .2),
+        0 0 50px rgba(57, 150, 255, .25);
+
+    animation: orbFloat 6s ease-in-out infinite;
+}
+
+@keyframes orbFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0);
+    }
+
+    50% {
+        transform: translateY(-15px) rotate(5deg);
+    }
+}
+
+.orb-ring {
+    position: absolute;
+
+    width: 350px;
+    height: 110px;
+
+    border-radius: 50%;
+    border: 1px solid rgba(114, 200, 255, .7);
+
+    transform: rotate(-25deg);
+}
+
+.ring-one {
+    box-shadow: 0 0 15px rgba(91, 186, 255, .15);
+}
+
+.ring-two {
+    width: 390px;
+    height: 140px;
+
+    border-color: rgba(167, 123, 255, .3);
+    transform: rotate(25deg);
+}
+
+.orb-heart {
+    position: absolute;
+
+    font-size: 40px;
+    color: #d2f2ff;
+
+    text-shadow:
+        0 0 10px #68d5ff,
+        0 0 30px #449aff;
+
+    animation: heartPulse 2s infinite;
+}
+
+@keyframes heartPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+}
+
+/* CONTENT SECTIONS */
+
+.content-section {
+    padding: 120px 10%;
+    text-align: center;
+    position: relative;
+}
+
+.section-label {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--blue);
+
+    font-size: 10px;
+    letter-spacing: 4px;
+
+    margin-bottom: 25px;
+}
+
+.content-section h2 {
+    font-size: clamp(30px, 4vw, 50px);
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.content-section h2 span {
+    color: var(--blue);
+}
+
+.content-section > p {
+    color: #9eabc1;
+    max-width: 600px;
+
+    margin: 20px auto 50px;
+
+    line-height: 2;
+    font-size: 14px;
+}
+
+/* GLASS CARD */
+
+.glass-card,
+.aiko-card {
+    max-width: 650px;
+    margin: auto;
+
+    padding: 40px;
+
+    background: rgba(13, 23, 44, .5);
+    backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(101, 202, 255, .15);
+    border-radius: 25px;
+
+    box-shadow: 0 20px 70px rgba(0, 0, 0, .2);
+}
+
+.card-icon {
+    font-size: 40px;
+    color: var(--blue);
+    margin-bottom: 20px;
+}
+
+.glass-card h3 {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.glass-card p {
+    color: #9eabc1;
+    font-size: 13px;
+    line-height: 2;
+}
+
+/* MEMORIES */
+
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.memory-card {
+    padding: 25px;
+
+    border: 1px solid rgba(101, 202, 255, .1);
+    border-radius: 20px;
+
+    background: rgba(11, 21, 42, .6);
+
+    transition: .3s;
+}
+
+.memory-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(101, 202, 255, .4);
+    box-shadow: 0 0 30px rgba(101, 202, 255, .1);
+}
+
+.memory-placeholder {
+    height: 180px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 50px;
+    color: var(--blue);
+
+    background: radial-gradient(
+        circle,
+        rgba(80, 140, 255, .2),
+        rgba(10, 15, 30, .1)
+    );
+
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.memory-card h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.memory-card p {
+    color: #8899b3;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* AIKO */
+
+.aiko-card {
+    max-width: 500px;
+}
+
+.aiko-avatar {
+    width: 100px;
+    height: 100px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 25px;
+
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        #a3e7ff,
+        #2466c6,
+        #080c20
+    );
+
+    box-shadow:
+        0 0 30px rgba(101, 202, 255, .35),
+        0 0 70px rgba(101, 202, 255, .1);
+}
+
+.aiko-core {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    color: white;
+
+    text-shadow: 0 0 20px white;
+}
+
+.aiko-card h3 {
+    margin-bottom: 15px;
+    font-size: 23px;
+}
+
+.aiko-card p {
+    color: #a4b2c9;
+    font-size: 13px;
+    line-height: 2;
+    margin-bottom: 25px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 50px 20px;
+
+    border-top: 1px solid rgba(101, 202, 255, .1);
+
+    background: rgba(2, 4, 10, .4);
+}
+
+.footer-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+
+    color: var(--blue);
+    margin-bottom: 15px;
+}
+
+footer p {
+    font-size: 12px;
+    color: #8595af;
+    margin: 8px;
+}
+
+.copyright {
+    margin-top: 25px !important;
+    opacity: .5;
+}
+
+/* CHAT */
+
+.chat-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 100;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(0, 0, 0, .7);
+    backdrop-filter: blur(10px);
+
+    padding: 20px;
+}
+
+.chat-overlay.active {
+    display: flex;
+}
+
+.chat-box {
+    width: 400px;
+    max-width: 100%;
+    height: 500px;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #080f21;
+
+    border: 1px solid rgba(101, 202, 255, .3);
+    border-radius: 20px;
+
+    box-shadow: 0 0 50px rgba(54, 135, 255, .15);
+    overflow: hidden;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+
+    padding: 18px;
+
+    border-bottom: 1px solid rgba(101, 202, 255, .1);
+}
+
+.chat-avatar {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background: #1c65a8;
+
+    margin-right: 12px;
+}
+
+.chat-header h3 {
+    font-size: 14px;
+}
+
+.chat-header span {
+    font-size: 10px;
+    color: #65caff;
+}
+
+.close-chat {
+    margin-left: auto;
+
+    font-size: 28px;
+    color: #9bb2ce;
+
+    border: none;
+    background: transparent;
+
+    cursor: pointer;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.message {
+    padding: 12px 15px;
+
+    border-radius: 15px;
+    max-width: 85%;
+
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.aiko-message {
+    align-self: flex-start;
+
+    background: rgba(47, 103, 161, .25);
+    border: 1px solid rgba(101, 202, 255, .15);
+}
+
+.user-message {
+    align-self: flex-end;
+
+    background: rgba(101, 202, 255, .2);
+    border: 1px solid rgba(101, 202, 255, .2);
+}
+
+.chat-input-area {
+    display: flex;
+    padding: 15px;
+
+    border-top: 1px solid rgba(101, 202, 255, .1);
+}
+
+.chat-input-area input {
+    flex: 1;
+
+    border: 1px solid rgba(101, 202, 255, .2);
+    border-radius: 30px;
+
+    padding: 12px;
+
+    background: #0d1830;
+    color: white;
+
+    outline: none;
+}
+
+.chat-input-area button {
+    width: 45px;
+    height: 45px;
+
+    margin-left: 10px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--blue);
+    color: #06101d;
+
+    cursor: pointer;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .hero-content {
+        width: 100%;
+    }
+
+    .cosmic-orb {
+        opacity: .25;
+        right: -100px;
+    }
+
+    .memory-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        height: 70px;
+        padding: 0 5%;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .music-btn {
+        font-size: 11px;
+        padding: 8px 13px;
+    }
+
+    .hero {
+        padding: 120px 7% 80px;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero-desc {
+        font-size: 12px;
+    }
+
+    .tag {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .cosmic-orb {
+        width: 300px;
+        height: 300px;
+
+        right: -100px;
+        top: 65%;
+    }
+
+    .orb {
+        width: 180px;
+        height: 180px;
+    }
+
+    .orb-ring {
+        width: 270px;
+        height: 90px;
+    }
+
+    .ring-two {
+        width: 300px;
+        height: 110px;
+    }
+
+    .content-section {
+        padding: 90px 7%;
+    }
+
+    .glass-card,
+    .aiko-card {
+        padding: 25px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        padding: 13px 18px;
+        font-size: 12px;
+    }
+/* ==========================================
+   LOVE × AiKo — CINEMATIC COSMIC BACKGROUND
+========================================== */
+
+#cosmic-background {
+    position: fixed;
+    inset: 0;
+    z-index: -5;
+    overflow: hidden;
+    background: #02040b;
+}
+
+#universe {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* cinematic dark edges */
+
+.cosmic-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: -4;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 35%,
+            rgba(1, 3, 10, .25) 70%,
+            rgba(1, 2, 8, .8) 100%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(2, 4, 12, .25),
+            transparent 40%,
+            rgba(2, 4, 12, .4)
+        );
+}
+
+/* hilangkan background lama */
+
+body::before {
+    background: transparent !important;
+}
+
+/* Biar tulisan tetap nyaman dibaca */
+
+.hero,
+.content-section,
+.navbar,
+footer {
+    position: relative;
+    z-index: 1;
+}
+
+/* Galaxy ambience */
+
+.hero {
+    background: transparent;
+}
+
+.navbar {
+    background: rgba(3, 6, 15, .18);
+}
+
+/* Kurangi animasi jika pengguna mengaktifkan
+   accessibility motion reduction */
+
+@media (prefers-reduced-motion: reduce) {
+    .shooting-star,
+    .planet,
+    .orb {
+        animation: none !important;
+    }
+}
+}
